@@ -2,6 +2,10 @@
 
 Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pulang, dana kantor dan pengeluaran, catatan harian, foto, kontak, deadline, evaluasi, resume bulanan dan tahunan, serta laporan Word, Excel, atau PowerPoint dengan format sendiri. Tanpa server. Data disimpan di browser dan di Google Drive masing-masing pengguna.
 
+## Halaman awal
+
+Halaman awal merangkum semua project: tombol **Project baru**, jumlah project yang berjalan, akan datang, dan selesai, lalu isi masing-masing. Di bawahnya ada sisa dana kantor dan pengeluaran gabungan, pekerjaan yang belum selesai, email penting, dan project yang sudah selesai.
+
 ## Menyalakan web (GitHub Pages)
 
 1. Buka **Settings**, lalu **Pages** di repository ini.

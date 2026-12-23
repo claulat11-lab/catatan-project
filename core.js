@@ -87,6 +87,10 @@ export async function gabung(list) {
 // ---- perhitungan ----
 export const projects = () => all('project').sort((a, b) => b.start.localeCompare(a.start));
 export const status = p => { const t = today(); return t < p.start ? 'akan' : t > p.end ? 'selesai' : 'jalan'; };
+/** Project per keadaan. Yang akan datang diurutkan dari yang paling dekat. */
+export const kelompok = () => { const g = { jalan: [], akan: [], selesai: [] }; for (const p of projects()) g[status(p)].push(p); g.akan.reverse(); return g; };
+/** Yang berjalan dulu, lalu yang akan datang, lalu yang sudah selesai. */
+export const urut = () => { const g = kelompok(); return [...g.jalan, ...g.akan, ...g.selesai]; };
 export const STATUS = { akan: 'Akan berangkat', jalan: 'Berjalan', selesai: 'Selesai' };
 export const uang = pid => {
   const p = get(pid), l = all('uang', pid);
