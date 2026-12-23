@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://gmail.googleapis.com https://oauth2.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Catatan Project</title>
 <meta name="description" content="Catat project di mana saja: tanggal berangkat dan pulang, dana kantor, catatan harian, foto, deadline, dan laporan. Tersimpan di Google Drive sendiri.">
-<meta name="theme-color" content="#ffc917">
+<meta name="theme-color" content="#14274e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon/192.png">
 <link rel="apple-touch-icon" href="ikon/180.png">
@@ -23,7 +23,11 @@
 <a href="#project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V4h6v3"/></svg><span>Project</span></a>
 <a href="#pekerjaan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11"/></svg><span>Pekerjaan</span><em></em></a>
 <a href="#resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span>Resume</span></a>
-<a href="#drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg><span>Drive</span><em></em></a>
+<a href="#lain" class="kecilSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Lainnya</span><em></em></a>
+<a href="#surat" class="lebarSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span>Email penting</span><em></em></a>
+<a href="#ubah" class="lebarSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg><span>Ubah file</span></a>
+<a href="#drive" class="lebarSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg><span>Drive, pengaturan</span><em></em></a>
+<a href="#info" class="lebarSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.5v.1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Info penting</span></a>
 </nav>
 <main id="app"><div class="isi sect"><p>Membuka catatan…</p><noscript>Aplikasi ini memerlukan JavaScript.</noscript></div></main>
 <dialog id="dlg"></dialog>

@@ -28,6 +28,8 @@ export const sisaWaktu = ms => {
 };
 
 // ---- penyimpanan (IndexedDB) ----
+/** true kalau browser menolak penyimpanan, jadi data hanya bertahan selama halaman terbuka. */
+export let sementara = false; const mem = new Map();
 let db; const items = new Map(); const subs = [];
 const req = r => new Promise((a, b) => { r.onsuccess = () => a(r.result); r.onerror = () => b(r.error); });
 const st = (n, m = 'readonly') => db.transaction(n, m).objectStore(n);
@@ -38,20 +40,22 @@ export const kv = {
 };
 const bc = 'BroadcastChannel' in self ? new BroadcastChannel('catatan-project') : null;
 export async function buka() {
-  const o = indexedDB.open('catatan-project', 1);
-  o.onupgradeneeded = () => { o.result.createObjectStore('items', { keyPath: 'id' }); o.result.createObjectStore('blobs'); };
-  db = await req(o);
-  await muat(); navigator.storage?.persist?.().catch(() => {});
+  try {
+    const o = indexedDB.open('catatan-project', 1);
+    o.onupgradeneeded = () => { o.result.createObjectStore('items', { keyPath: 'id' }); o.result.createObjectStore('blobs'); };
+    db = await req(o); await muat();
+  } catch (e) { console.warn('Penyimpanan perangkat tidak tersedia', e); db = null; sementara = true; }
+  navigator.storage?.persist?.().catch(() => {});
   if (bc) bc.onmessage = async () => { await muat(); subs.forEach(f => f('tab')); };
 }
-async function muat() { const a = await req(st('items').getAll()); items.clear(); a.forEach(x => items.set(x.id, x)); }
+async function muat() { if (!db) return; const a = await req(st('items').getAll()); items.clear(); a.forEach(x => items.set(x.id, x)); }
 export const onChange = f => subs.push(f);
 export async function simpan(list, src = 'user') {
   list = [].concat(list); if (!list.length) return;
   const now = Date.now();
-  const s = st('items', 'readwrite');
+  const s = db ? st('items', 'readwrite') : { put() {} };
   for (const x of list) { if (!x.id) x.id = uid(); if (src !== 'sync') x.u = Math.max(now, (items.get(x.id)?.u || 0) + 1); s.put(x); items.set(x.id, x); }
-  await new Promise((a, b) => { s.transaction.oncomplete = a; s.transaction.onerror = s.transaction.onabort = () => b(s.transaction.error || Error('Gagal menyimpan')); });
+  if (db) await new Promise((a, b) => { s.transaction.oncomplete = a; s.transaction.onerror = s.transaction.onabort = () => b(s.transaction.error || Error('Gagal menyimpan')); });
   bc?.postMessage(1); subs.forEach(f => f(src));
 }
 export const get = id => { const x = items.get(id); return x && !x.del ? x : null; };
@@ -65,12 +69,12 @@ export async function hapus(ids) {
   return () => simpan(kena.map(x => ({ ...x })));
 }
 export const blob = {
-  put: (k, b) => req(st('blobs', 'readwrite').put(b, k)),
-  get: k => req(st('blobs').get(k)),
-  del: k => req(st('blobs', 'readwrite').delete(k))
+  put: (k, b) => !db ? Promise.resolve(mem.set(k, b)) : req(st('blobs', 'readwrite').put(b, k)),
+  get: k => !db ? Promise.resolve(mem.get(k)) : req(st('blobs').get(k)),
+  del: k => !db ? Promise.resolve(mem.delete(k)) : req(st('blobs', 'readwrite').delete(k))
 };
 export async function kosongkan() {
-  await req(st('items', 'readwrite').clear()); await req(st('blobs', 'readwrite').clear()); items.clear();
+  if (db) { await req(st('items', 'readwrite').clear()); await req(st('blobs', 'readwrite').clear()); } mem.clear(); items.clear();
   Object.keys(localStorage).filter(k => k.startsWith('cp:')).forEach(k => localStorage.removeItem(k));
   bc?.postMessage(1);
 }

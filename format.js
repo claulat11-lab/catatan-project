@@ -13,43 +13,43 @@ export const ISIAN = {
   'Pekerjaan (berulang per pekerjaan)': { 'kerja.no': 'Nomor', 'kerja.nama': 'Nama pekerjaan', 'kerja.due': 'Deadline', 'kerja.status': 'Status', 'kerja.ket': 'Keterangan' }
 };
 export const NAMA = Object.assign({ kosong: 'Kosongkan' }, ...Object.values(ISIAN));
-const GRUP = { foto: 'Foto', uang: 'Pengeluaran', log: 'Catatan', kerja: 'Pekerjaan' };
+export const GRUP = { foto: 'Foto', uang: 'Pengeluaran', log: 'Catatan', kerja: 'Pekerjaan' };
 export const label = f => f.startsWith('x:') ? 'Isian: ' + f.slice(2) : (GRUP[f.split('.')[0]] && !/^foto/.test(f) ? GRUP[f.split('.')[0]] + ': ' : '') + (NAMA[f] || f);
 const TOK = { nama_project: 'p.nama', nama_proyek: 'p.nama', project: 'p.nama', proyek: 'p.nama', lokasi: 'p.lokasi', kantor: 'p.kantor', pemberi_tugas: 'p.kantor', berangkat: 'p.berangkat', pulang: 'p.pulang', durasi: 'p.durasi', tanggal: 'p.tgl', hari: 'p.hari', periode: 'p.periode', hari_ke: 'p.harike', pembuat: 'p.pembuat', jabatan: 'p.jabatan', kegiatan: 'p.kegiatan', kendala: 'p.kendala', rencana: 'p.rencana', kelebihan: 'p.plus', kelemahan: 'p.minus', dana: 'p.masuk', budget: 'p.masuk', pengeluaran: 'p.keluar', sisa: 'p.sisa', sisa_dana: 'p.sisa', sisa_pekerjaan: 'p.belum', jumlah_foto: 'p.jfoto', foto: 'foto.img', keterangan: 'foto.ket', keterangan_foto: 'foto.ket', no: 'foto.no', no_foto: 'foto.no', tanggal_foto: 'foto.tgl', jam_foto: 'foto.jam', jam: 'foto.jam', uraian: 'uang.ket', jumlah: 'uang.keluar', kategori: 'uang.kat' };
 export const TOKEN = TOK;
-const tokF = s => { s = s.trim(); const k = s.toLowerCase().replace(/[\s-]+/g, '_'); return TOK[k] || (NAMA[k] ? k : 'x:' + s.replace(/_/g, ' ')); };
-const RT = /\{\{\s*([^{}]{1,60}?)\s*\}\}/g;
-const grup = f => { const g = f.split('.')[0]; return GRUP[g] ? g : null; };
+export const tokF = s => { s = s.trim(); const k = s.toLowerCase().replace(/[\s-]+/g, '_'); return TOK[k] || (NAMA[k] ? k : 'x:' + s.replace(/_/g, ' ')); };
+export const RT = /\{\{\s*([^{}]{1,60}?)\s*\}\}/g;
+export const grup = f => { const g = f.split('.')[0]; return GRUP[g] ? g : null; };
 
 // ---------- XML ----------
-const X = {
+export const X = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   a: 'http://schemas.openxmlformats.org/drawingml/2006/main', pic: 'http://schemas.openxmlformats.org/drawingml/2006/picture',
   wp: 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing', xdr: 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',
   rel: 'http://schemas.openxmlformats.org/package/2006/relationships', ct: 'http://schemas.openxmlformats.org/package/2006/content-types',
   s: 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 };
-const parse = t => { const d = new DOMParser().parseFromString(t, 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw Error('Isi berkas format ini rusak dan tidak bisa dibaca.'); return d; };
-const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-const ser = d => HEAD + new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/, '');
-const q = (n, l) => Array.from(n.getElementsByTagNameNS('*', l));
-const kids = (n, l) => Array.from(n.children || n.childNodes).filter(e => e.nodeType === 1 && (!l || e.localName === l));
-const kid = (n, l) => kids(n, l)[0];
-const up = (n, l) => { while (n && n.localName !== l) n = n.parentNode; return n && n.nodeType === 1 ? n : null; };
-const wa = (e, l) => e && (e.getAttributeNS(X.w, l) || e.getAttribute('w:' + l));
-const rid = e => e && (e.getAttributeNS(X.r, 'id') || e.getAttribute('r:id'));
-const xe = s => esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
-const frag = (doc, xml, ns = '') => doc.importNode(parse(`<x xmlns:w="${X.w}" xmlns:r="${X.r}" xmlns:a="${X.a}" xmlns:pic="${X.pic}" xmlns:wp="${X.wp}" xmlns:xdr="${X.xdr}" ${ns}>${xml}</x>`).documentElement.firstChild, true);
-const dirOf = p => p.slice(0, p.lastIndexOf('/') + 1);
-const relsOf = p => dirOf(p) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
-const resolve = (base, t) => { if (t[0] === '/') return t.slice(1); const a = dirOf(base).split('/').filter(Boolean); for (const s of t.split('/')) if (s === '..') a.pop(); else if (s !== '.') a.push(s); return a.join('/'); };
+export const parse = t => { const d = new DOMParser().parseFromString(t, 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw Error('Isi berkas format ini rusak dan tidak bisa dibaca.'); return d; };
+export const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+export const ser = d => HEAD + new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/, '');
+export const q = (n, l) => Array.from(n.getElementsByTagNameNS('*', l));
+export const kids = (n, l) => Array.from(n.children || n.childNodes).filter(e => e.nodeType === 1 && (!l || e.localName === l));
+export const kid = (n, l) => kids(n, l)[0];
+export const up = (n, l) => { while (n && n.localName !== l) n = n.parentNode; return n && n.nodeType === 1 ? n : null; };
+export const wa = (e, l) => e && (e.getAttributeNS(X.w, l) || e.getAttribute('w:' + l));
+export const rid = e => e && (e.getAttributeNS(X.r, 'id') || e.getAttribute('r:id'));
+export const xe = s => esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+export const frag = (doc, xml, ns = '') => doc.importNode(parse(`<x xmlns:w="${X.w}" xmlns:r="${X.r}" xmlns:a="${X.a}" xmlns:pic="${X.pic}" xmlns:wp="${X.wp}" xmlns:xdr="${X.xdr}" ${ns}>${xml}</x>`).documentElement.firstChild, true);
+export const dirOf = p => p.slice(0, p.lastIndexOf('/') + 1);
+export const relsOf = p => dirOf(p) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
+export const resolve = (base, t) => { if (t[0] === '/') return t.slice(1); const a = dirOf(base).split('/').filter(Boolean); for (const s of t.split('/')) if (s === '..') a.pop(); else if (s !== '.') a.push(s); return a.join('/'); };
 
-class Paket {
+export class Paket {
   static async buka(buf) {
     await skrip('vendor/jszip.min.js');
     const o = new Paket(); o.docs = {}; o.n = 0;
-    try { o.zip = await window.JSZip.loadAsync(buf); } catch { throw Error('Berkas ini bukan .docx atau .xlsx yang utuh. Kalau dikunci sandi, buka dulu kuncinya.'); }
-    o.ct = await o.doc('[Content_Types].xml'); if (!o.ct) throw Error('Berkas ini bukan dokumen Word atau Excel.');
+    try { o.zip = await window.JSZip.loadAsync(buf); } catch { throw Error('Berkas ini rusak atau bukan dokumen Office yang utuh. Kalau dikunci sandi, buka dulu kuncinya.'); }
+    o.ct = await o.doc('[Content_Types].xml'); if (!o.ct) throw Error('Berkas ini bukan dokumen Word, Excel, atau PowerPoint.');
     return o;
   }
   async doc(p) { if (this.docs[p]) return this.docs[p]; const f = this.zip.file(p); return f ? this.docs[p] = parse(await f.async('string')) : null; }
@@ -74,15 +74,12 @@ class Paket {
     const f = m && this.zip.file(p); return f ? URL.createObjectURL(new Blob([await f.async('arraybuffer')], { type: m })) : null;
   }
 }
-export const MIME = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
-export function jenis(nama) {
-  const e = nama.split('.').pop().toLowerCase();
-  if (e === 'docx' || e === 'xlsx') return e;
-  throw Error({ doc: 'Ini Word versi lama (.doc). Buka di Word atau Google Docs, lalu simpan sebagai .docx.', xls: 'Ini Excel versi lama (.xls). Buka di Excel atau Google Sheets, lalu simpan sebagai .xlsx.', pdf: 'PDF tidak bisa diisi otomatis karena isinya sudah terkunci. Pakai berkas Word (.docx) atau Excel (.xlsx) aslinya.' }[e] || 'Format harus berkas Word (.docx) atau Excel (.xlsx).');
-}
+export const MIME = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
+/** Jenis berkas format; kind bisa langsung diisi, sisanya diubah dulu. */
+export const BISA = ['docx', 'xlsx', 'pptx'];
 
 // ---------- WORD ----------
-const wText = p => { let s = ''; const j = n => { for (const e of kids(n)) { const l = e.localName; if (l === 't') s += e.textContent; else if (l === 'tab') s += '\t'; else if (l === 'br' || l === 'cr') s += '\n'; else if (l !== 'pPr' && l !== 'rPr' && l !== 'drawing' && l !== 'pict' && l !== 'AlternateContent' && l !== 'instrText' && l !== 'del') j(e); } }; j(p); return s; };
+export const wText = p => { let s = ''; const j = n => { for (const e of kids(n)) { const l = e.localName; if (l === 't') s += e.textContent; else if (l === 'tab') s += '\t'; else if (l === 'br' || l === 'cr') s += '\n'; else if (l !== 'pPr' && l !== 'rPr' && l !== 'drawing' && l !== 'pict' && l !== 'AlternateContent' && l !== 'instrText' && l !== 'del') j(e); } }; j(p); return s; };
 const punyaGbr = n => q(n, 'drawing').length + q(n, 'pict').length > 0;
 class Word {
   constructor(z) { this.z = z; this.kind = 'docx'; this.id = 9000; }
@@ -236,7 +233,7 @@ class Word {
 
 // ---------- EXCEL ----------
 const colN = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
-const colS = n => { let s = ''; while (n) { n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; };
+export const colS = n => { let s = ''; while (n) { n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; };
 const ref = s => { const m = /^\$?([A-Z]+)\$?(\d+)$/.exec(s); return m && { c: colN(m[1]), r: +m[2] }; };
 const rng = s => { const [a, b = a] = s.split(':'); const x = ref(a), y = ref(b); return x && y ? { r1: x.r, c1: x.c, r2: y.r, c2: y.c } : null; };
 const rs = o => colS(o.c1) + o.r1 + (o.r1 === o.r2 && o.c1 === o.c2 ? '' : ':' + colS(o.c2) + o.r2);
@@ -424,7 +421,7 @@ class Excel {
     for (const s of this.sh) for (const f of q(s.sd, 'f')) { const e = f.parentNode, n = ev(s, f.textContent, 0); let v = kid(e, 'v'); if (Number.isFinite(n)) { e.removeAttribute('t'); if (!v) { v = s.doc.createElementNS(s.sd.namespaceURI, 'v'); e.append(v); } v.textContent = n; } else v?.remove(), e.removeAttribute('t'); }
   }
 }
-export const baca = (buf, kind) => (kind === 'docx' ? Word : Excel).baca(buf);
+export const baca = async (buf, kind) => (kind === 'docx' ? Word : kind === 'pptx' ? (await import('./slide.js')).Slide : Excel).baca(buf);
 
 // ---------- penebak ----------
 const bersih = t => t.toLowerCase().replace(/[:：.…_*()]+/g, ' ').replace(/^\s*(\d+|[a-z])\s+(?=[a-z]{3})/, '').replace(/\s+/g, ' ').trim();
@@ -440,9 +437,9 @@ const LABEL = [
 const KOLOM = [[/^(no|nomor|num|#)$/, 'no'], [/^(foto|gambar|dokumentasi|photo|image)( (kegiatan|dokumentasi|pekerjaan|lapangan|bukti|foto))?$/, 'img'], [/^(tanggal|tgl|date|hari ?\/ ?(tanggal|tgl))$/, 'tgl'], [/^hari$/, 'hari'], [/^(jam|waktu|pukul|time)$/, 'jam'], [/^(kategori|jenis|jenis biaya|pos)$/, 'kat'], [/^(debet|debit|masuk|pemasukan|penerimaan|dana masuk)( rp)?$/, 'masuk'], [/^(kredit|keluar|pengeluaran|jumlah|nominal|biaya|total|nilai|jumlah biaya|total biaya)( rp| idr)?$/, 'keluar'], [/^saldo( rp)?$/, 'saldo'], [/^(deadline|batas waktu|tenggat|target( selesai)?)$/, 'due'], [/^(status|progress|progres|realisasi)$/, 'status'], [/^(kendala|hambatan|permasalahan|masalah)/, 'kendala'], [/^(rencana|tindak lanjut)/, 'besok'], [/^(nama )?pekerjaan$|^task$/, 'nama'], [/^(uraian |deskripsi )?(kegiatan|aktivitas|aktifitas)$/, 'isi'], [/^(keterangan|ket|deskripsi|uraian|caption|penjelasan|rincian)/, 'ket']];
 const cocok = (T, t) => T.find(([r]) => r.test(t))?.[1];
 const TTD = /mengetahui|menyetujui|disetujui|diperiksa|tanda tangan|^ttd|hormat|nip\b|lampiran/;
-const NOFOTO = /^\W*(tempel |sisipkan |insert )?(foto|gambar|dokumentasi|photo)\s*(di ?sini)?\s*[\d.]*\W*$/i;
+export const NOFOTO = /^\W*(tempel |sisipkan |insert )?(foto|gambar|dokumentasi|photo)\s*(di ?sini)?\s*[\d.]*\W*$/i;
 
-const naikNo = (t, n) => NOFOTO.test(t) && /\d+/.test(t) ? t.replace(/\d+/, d => +d + n) : null;
+export const naikNo = (t, n) => NOFOTO.test(t) && /\d+/.test(t) ? t.replace(/\d+/, d => +d + n) : null;
 export function tebak(T) {
   const tok = T.tokens(); const map = [...tok], pakai = new Set(tok.map(m => m.a)), pasang = (a, f, m) => { if (a && !pakai.has(a)) { pakai.add(a); map.push({ a, f, m }); } };
   const { grids, lepas } = T.bentuk(), grupAda = new Set(tok.map(m => grup(m.f)).filter(Boolean)), sah = t => t.length < 60;
@@ -478,11 +475,12 @@ export function tebak(T) {
       else if (/^p\.(kegiatan|kendala|rencana|plus|minus)$/.test(f)) { const bw = at(o.r + o.rs, o.c); if (bw && !bw.t) pasang(bw.a, f, 'cell'); }
     }
   }
+  T.tebakLetak?.(pasang, t => cocok(LABEL, bersih(t || '')) || null, grupAda);
   // 4. paragraf "Label : isi"
   for (const [i, o] of lepas.entries()) {
     if (pakai.has(o.a)) continue; const j = o.t.indexOf(':');
     if (j > 0 && !/\bhttps?$/.test(o.t.slice(0, j))) { const f = labelF(o.t.slice(0, j), !/[^\s.…_]/.test(o.t.slice(j + 1)), true); if (f) { const bw = lepas[i + 1]; if (/^p\.(kegiatan|kendala|rencana|plus|minus)$/.test(f) && !o.t.slice(j + 1).trim() && bw && !bw.t.trim() && !bw.g) pasang(bw.a, f, 'line'); else pasang(o.a, f, 'after'); } }
-    else if (!grupAda.has('foto') && !o.tc && NOFOTO.test(o.t) && /\d/.test(o.t)) { pasang(o.a, 'foto.img', 'line'); const b = lepas[i + 1]; if (b && (!b.t.trim() || /^ket/i.test(b.t))) pasang(b.a, 'foto.ket', /:/.test(b.t) ? 'after' : 'line'); grupAda.add('foto'); }
+    else if (T.kind !== 'pptx' && !grupAda.has('foto') && !o.tc && NOFOTO.test(o.t) && /\d/.test(o.t)) { pasang(o.a, 'foto.img', 'line'); const b = lepas[i + 1]; if (b && (!b.t.trim() || /^ket/i.test(b.t))) pasang(b.a, 'foto.ket', /:/.test(b.t) ? 'after' : 'line'); grupAda.add('foto'); }
   }
   return map;
 }
@@ -505,7 +503,7 @@ export async function excelFoto(lembar) {
   z.file('_rels/.rels', HEAD + `<Relationships xmlns="${X.rel}">${R('rId1', 'officeDocument', 'xl/workbook.xml')}</Relationships>`);
   z.file('xl/workbook.xml', HEAD + `<workbook ${main}><sheets>${nama.map((n, i) => `<sheet name="${xe(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${nama.map((n, i) => `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xe(n.replace(/'/g, "''"))}'!$4:$4</definedName>`).join('')}</definedNames></workbook>`);
   z.file('xl/_rels/workbook.xml.rels', HEAD + `<Relationships xmlns="${X.rel}">${lembar.map((_, i) => R('rId' + (i + 1), 'worksheet', `worksheets/sheet${i + 1}.xml`)).join('')}${R('rId' + (lembar.length + 1), 'styles', 'styles.xml')}</Relationships>`);
-  z.file('xl/styles.xml', HEAD + `<styleSheet xmlns="${X.s}"><fonts count="4">${f(11)}${f(16, 1)}${f(11, 1)}${f(11, 0, 'FF55524A')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC917"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left', 'right', 'top', 'bottom'].map(s => `<${s} style="thin"><color rgb="FF8C887C"/></${s}>`).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center')}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al('center')}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al('left')}</xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  z.file('xl/styles.xml', HEAD + `<styleSheet xmlns="${X.s}"><fonts count="4">${f(11)}${f(16, 1)}${f(11, 1, 'FFFFFFFF')}${f(11, 0, 'FF55524A')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14274E"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left', 'right', 'top', 'bottom'].map(s => `<${s} style="thin"><color rgb="FF8C887C"/></${s}>`).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center')}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al('center')}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al('left')}</xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   const t = (r, s, v) => `<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; let n = 0;
   lembar.forEach((l, i) => {
     const W = 47 * 7 + 5, H = 190 * 4 / 3; let dr = '', rl = '';

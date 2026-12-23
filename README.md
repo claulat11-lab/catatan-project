@@ -1,6 +1,6 @@
 # Catatan Project
 
-Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pulang, dana kantor dan pengeluaran, catatan harian, foto, deadline, evaluasi, resume bulanan dan tahunan, serta laporan dengan format sendiri. Tanpa server. Data disimpan di browser dan di Google Drive masing-masing pengguna.
+Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pulang, dana kantor dan pengeluaran, catatan harian, foto, kontak, deadline, evaluasi, resume bulanan dan tahunan, serta laporan Word, Excel, atau PowerPoint dengan format sendiri. Tanpa server. Data disimpan di browser dan di Google Drive masing-masing pengguna.
 
 ## Menyalakan web (GitHub Pages)
 
@@ -22,10 +22,17 @@ Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pu
 
 Client ID bukan rahasia. Jangan pernah memasukkan **client secret** ke repository; aplikasi ini tidak memakainya.
 
+## Menyalakan Email penting (opsional)
+
+1. Di **Library**, aktifkan juga **Gmail API**.
+2. Di **Data Access**, tambahkan scope `https://www.googleapis.com/auth/gmail.readonly`.
+
+Google menggolongkan izin membaca Gmail sebagai izin terbatas. Selama aplikasi belum diverifikasi Google, izin ini hanya bisa dipakai paling banyak 100 pengguna dan layar login menampilkan peringatan. Fitur lain tidak terpengaruh, karena izin Gmail baru diminta saat pengguna menekan **Izinkan membaca Gmail**.
+
 ## Format laporan sendiri
 
-Upload `.docx` atau `.xlsx` di tab **Laporan** atau **Drive**. Aplikasi menebak letak isian dari label dan judul kolom, dan hasil tebakannya bisa diubah dengan mengetuk kotak. Bisa juga menulis penanda langsung di format, misalnya `{{nama_project}}`, `{{lokasi}}`, `{{tanggal}}`, `{{foto}}`, `{{keterangan}}`, `{{no}}`. Penanda lain, seperti `{{No Kontrak}}`, menjadi isian khusus yang diisi per project.
+Upload `.docx`, `.xlsx`, atau `.pptx` di tab **Laporan** atau **Drive**. PDF, `.doc`, `.xls`, dan `.ppt` diubah dulu secara otomatis. Aplikasi menebak letak isian dari label, judul kolom, dan kotak foto, dan hasil tebakannya bisa diubah dengan mengetuk kotak. Bisa juga menulis penanda langsung di format, misalnya `{{nama_project}}`, `{{lokasi}}`, `{{tanggal}}`, `{{foto}}`, `{{keterangan}}`, `{{no}}`. Penanda lain, seperti `{{No Kontrak}}`, menjadi isian khusus yang diisi per project.
 
 ## Komponen pihak ketiga
 
-JSZip (MIT), docx-preview (Apache-2.0), dan font Overpass (OFL).
+JSZip (MIT), docx-preview (Apache-2.0), PDF.js (Apache-2.0), PptxGenJS (MIT), SheetJS Community Edition (Apache-2.0), dan font Overpass (OFL).

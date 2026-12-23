@@ -15,10 +15,12 @@ export const siap = () => !!tok();
 const cek = () => { if (!email()) set('off'); else if (!tok()) set('login'); else if (S.st === 'off' || S.st === 'login') set('ok'); };
 
 const alamat = () => location.origin + location.pathname.replace(/index\.html$/, '');
-export function masuk(e) {
+/** Izin yang benar-benar diberikan pada sesi ini, misalnya punya('gmail'). */
+export const punya = x => (kv.get('tok')?.s || '').includes(x);
+export function masuk(e, surat = kv.get('surat')) {
   if (!GOOGLE_CLIENT_ID) throw Error('Sambungan Google belum diaktifkan oleh pemilik aplikasi.');
   kv.set('emailBaru', e); const state = uid() + uid(); kv.set('state', { v: state, h: location.hash });
-  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: alamat(), response_type: 'token', scope: 'https://www.googleapis.com/auth/drive.file', login_hint: e, state, include_granted_scopes: 'true' }));
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: alamat(), response_type: 'token', scope: 'https://www.googleapis.com/auth/drive.file' + (surat ? ' https://www.googleapis.com/auth/gmail.readonly' : ''), login_hint: e, state, include_granted_scopes: 'true' }));
 }
 /** Dipanggil sekali saat halaman dibuka, sebelum membaca hash untuk navigasi. */
 export async function kembali() {
@@ -28,14 +30,14 @@ export async function kembali() {
   if (!s || s.v !== h.get('state')) { cek(); return { err: 'Login tidak dikenali. Coba hubungkan sekali lagi.' }; }
   if (h.has('error')) { cek(); return { err: h.get('error') === 'access_denied' ? 'Izin Google tidak diberikan, jadi Drive belum terhubung.' : 'Google menolak login: ' + h.get('error') }; }
   if (!/drive\.file/.test(h.get('scope') || '')) { cek(); return { err: 'Izin Google Drive belum dicentang. Hubungkan lagi dan centang izinnya.' }; }
-  const t = { v: h.get('access_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1e3 };
+  const t = { v: h.get('access_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1e3, s: h.get('scope') };
   let me; try { const r = await fetch(API + '/drive/v3/about?fields=user(emailAddress)', { headers: { Authorization: 'Bearer ' + t.v } }); if (!r.ok) throw 0; me = (await r.json()).user.emailAddress.toLowerCase(); } catch { cek(); return { err: 'Google Drive belum bisa dihubungi. Cek koneksi lalu hubungkan lagi.' }; }
   const n = x => { const [a, b] = x.toLowerCase().split('@'); return /^(gmail|googlemail)\.com$/.test(b) ? a.replace(/\./g, '').replace(/\+.*/, '') + '@g' : a + '@' + b; };
   if (n(me) !== n(mau)) { cek(); return { err: `Kamu mengisi ${mau}, tapi yang login di Google adalah ${me}. Hubungkan lagi dan pilih akun yang sama.` }; }
   if (email() && n(email()) !== n(me)) lupa(); kv.set('email', me); kv.set('tok', t); set('ok'); return { ok: me };
 }
-const lupa = () => { ['h:', 'tr:'].forEach(k => kv.keys(k).forEach(x => kv.set(x, null))); kv.set('syncAt', null); S.at = null; ids.clear(); };
-export function putus() { const t = tok(); if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST' }).catch(() => {}); kv.set('tok', null); kv.set('email', null); lupa(); set('off'); }
+const lupa = () => { ['h:', 'tr:', 'sb', 'sl'].forEach(k => kv.keys(k).forEach(x => kv.set(x, null))); kv.set('syncAt', null); S.at = null; ids.clear(); };
+export function putus() { const t = tok(); if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), { method: 'POST' }).catch(() => {}); kv.set('tok', null); kv.set('email', null); kv.set('surat', null); lupa(); set('off'); }
 
 // ---- panggilan Drive ----
 class Err extends Error { constructor(m, c) { super(m); this.code = c; } }
@@ -49,6 +51,12 @@ async function api(url, o = {}, mentah) {
     throw new Err({ storageQuotaExceeded: 'Penyimpanan Google Drive penuh.', sharingRateLimitExceeded: 'Batas kirim email Google hari ini sudah habis.', accessNotConfigured: 'Google Drive API belum diaktifkan di Google Cloud.' }[alasan] || j.error?.message || 'Google Drive menjawab kode ' + r.status, r.status);
   }
   return mentah ? r : r.status === 204 ? null : r.json();
+}
+export const panggil = api;
+/** Ubah berkas lama lewat Drive pengguna: unggah sebagai dokumen Google, unduh hasilnya, lalu hapus. */
+export async function ubahDrive(b, mime, jadi) {
+  const T = { docx: DOC, xlsx: SHEET, pptx: 'application/vnd.google-apps.presentation' }[jadi], bd = 'cp' + uid(), f = await api('/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: 'Konversi sementara', mimeType: T })}\r\n--${bd}\r\nContent-Type: ${mime}\r\n\r\n`, b, `\r\n--${bd}--`]) });
+  try { return await (await api(`/drive/v3/files/${f.id}/export?mimeType=${encodeURIComponent(MIME[jadi])}`, {}, true)).blob(); } finally { api('/drive/v3/files/' + f.id, { method: 'DELETE' }).catch(() => {}); }
 }
 const ids = new Map(), F = 'fields=id,webViewLink', J = { 'Content-Type': 'application/json; charset=UTF-8' };
 async function cari(key) { if (ids.has(key)) return ids.get(key); const r = await api('/drive/v3/files?' + new URLSearchParams({ q: `appProperties has { key='cp' and value='${key.replace(/'/g, "\\'")}' } and trashed=false`, fields: 'files(id,webViewLink)', orderBy: 'createdTime', pageSize: '1' })); const f = r.files[0] || null; if (f) ids.set(key, f); return f; }
@@ -109,9 +117,9 @@ export const folder = async p => (p ? mapP(p) : akar());
 // ---- laporan ke Drive + email ----
 /** Google sendiri yang mengirim emailnya, lewat undangan berbagi berkas dengan pesan. */
 const bagi = (id, ke, pesan) => api(`/drive/v3/files/${id}/permissions?` + new URLSearchParams({ sendNotificationEmail: 'true', emailMessage: pesan.slice(0, 2000), fields: 'id' }), { method: 'POST', headers: J, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: ke }) });
-export async function simpanLaporan(p, tpl, a, b) {
+export async function simpanLaporan(p, tpl, a, b, bentuk = p?.bentuk) {
   const dir = (await map('lap', 'Laporan', (await akar()).id)).id, tag = uid();
-  if (p) { const r = await L.pakaiFormat(p, tpl, a, b); return { ...await taruh('l:' + tag, r.nama, dir, r.blob, MIME[tpl?.kind || 'docx']), nama: r.nama }; }
+  if (p) { const r = await L.pakaiFormat(p, tpl, a, b, bentuk); return { ...await taruh('l:' + tag, r.nama, dir, r.blob, MIME[r.kind]), nama: r.nama }; }
   const d = L.docResume([a, b]), nama = d.judul; return { ...await taruh('l:' + tag, nama, dir, d.html, 'text/html', DOC), nama };
 }
 const valid = l => l.filter(e => e.toLowerCase() !== email());

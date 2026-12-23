@@ -25,12 +25,17 @@ export async function dataLaporan(p, a, b, pakaiGambar) {
 }
 export const namaPeriode = (a, b) => a === b ? a : `${a} sd ${b}`;
 let _bw; const bawaan = () => _bw ||= (async () => { const r = await fetch('aset/laporan-bawaan.docx'); if (!r.ok) throw Error('Format bawaan belum termuat.'); const b = await r.blob(); return { b, map: tebak(await baca(await b.arrayBuffer(), 'docx')) }; })().catch(e => { _bw = null; throw e; });
-export async function pakaiFormat(p, tpl, a, b) {
+export async function pakaiFormat(p, tpl, a, b, bentuk = '') {
+  const r = await isiFormat(p, tpl, a, b); if (!bentuk || bentuk === r.kind) return r;
+  const { ubah } = await import('./konversi.js'), x = await ubah(new File([r.blob], r.nama), bentuk); return { ...r, blob: x.blob, nama: x.nama, kind: bentuk };
+}
+async function isiFormat(p, tpl, a, b) {
+  if (!tpl && p.tpl === 'ppt') { const r = await (await import('./presentasi.js')).pptProject(p, a, b, p.tema); return { ...r, info: {}, kind: 'pptx', kosong: [], nama: amanNama(`Presentasi ${namaPeriode(a, b)} - ${p.nama}`) + '.pptx' }; }
   const bw = tpl ? null : await bawaan(); tpl ||= { kind: 'docx', map: bw.map }; const f = bw ? bw.b : await berkas(tpl); if (!f) throw Error(`Berkas format "${tpl.nama}" belum ada di perangkat ini. Hubungkan Google Drive, atau upload lagi.`);
   const map = tpl.map || [], d = await dataLaporan(p, a, b, map.some(m => m.f === 'foto.img'));
   if (map.some(m => /^uang\.(masuk|saldo)$/.test(m.f))) d.uang = d.uangSemua.map((x, i) => ({ ...x, 'uang.no': { text: String(i + 1), num: i + 1, polos: 1 } }));
   const r = await terapkan(await f.arrayBuffer(), tpl.kind, map, d);
-  return { ...r, hilang: d.hilang, nama: amanNama(`Laporan ${namaPeriode(a, b)} - ${p.nama}`) + '.' + tpl.kind, kosong: isianKhusus(map).filter(k => !p.x?.[k]) };
+  return { ...r, kind: tpl.kind, hilang: d.hilang, nama: amanNama(`Laporan ${namaPeriode(a, b)} - ${p.nama}`) + '.' + tpl.kind, kosong: isianKhusus(map).filter(k => !p.x?.[k]) };
 }
 export async function fotoExcel(p, days) {
   const L = []; let hilang = 0;
@@ -41,7 +46,7 @@ export async function fotoExcel(p, days) {
 
 // ---- dokumen bawaan (HTML, diubah Drive menjadi Google Docs) ----
 const br = s => esc(s).replace(/\n/g, '<br>'), ul = (l, k = 'Belum ada.') => l.length ? `<ul>${l.map(x => `<li>${br(x)}</li>`).join('')}</ul>` : `<p>${k}</p>`;
-const tb = (h, rows) => `<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr>${h.map(x => `<th align="left" style="background:#ffc917">${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${br(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+const tb = (h, rows) => `<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr>${h.map(x => `<th align="left" style="background:#14274e;color:#ffffff">${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${br(x)}</td>`).join('')}</tr>`).join('')}</table>`;
 const bungkus = (j, b) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(j)}</title></head><body style="font-family:Arial,sans-serif;color:#141414">${b}</body></html>`;
 export const linkFoto = f => f.drive ? `https://drive.google.com/file/d/${encodeURIComponent(f.drive)}/view` : '';
 const daftarFoto = l => l.length ? `<ol>${l.map(f => `<li>${esc(f.ket || 'Tanpa keterangan')}${f.drive ? ` (<a href="${linkFoto(f)}">lihat foto</a>)` : ''}</li>`).join('')}</ol>` : '';
@@ -64,6 +69,12 @@ const it = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/
 const lipat = l => { const r = []; let s = '', n = 0; for (const c of l) { const b = new TextEncoder().encode(c).length; if (n + b > 73) { r.push(s); s = ' '; n = 1; } s += c; n += b; } r.push(s); return r.join('\r\n'); };
 export const ics = l => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Catatan Project//ID', ...l.flatMap(t => { const p = get(t.pid), d = new Date(t.due), e = new Date(+d + 18e5); return ['BEGIN:VEVENT', `UID:${t.id}@catatan-project`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + lok(d), 'DTEND:' + lok(e), 'SUMMARY:' + it('Deadline: ' + t.nama), 'DESCRIPTION:' + it([p?.nama, t.ket].filter(Boolean).join('\n')), 'LOCATION:' + it(p?.lokasi || ''), ...[...new Set([t.lead || 0, 0])].flatMap(m => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + it(t.nama), `TRIGGER:-PT${m}M`, 'END:VALARM']), 'END:VEVENT']; }), 'END:VCALENDAR'].map(lipat).join('\r\n') + '\r\n';
 export const gcal = t => { const p = get(t.pid), d = new Date(t.due); return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Deadline: ' + t.nama, dates: lok(d) + '/' + lok(new Date(+d + 18e5)), details: [p?.nama, t.ket].filter(Boolean).join('\n'), location: p?.lokasi || '' }); };
+
+// ---- kontak ----
+/** Nomor lokal 08… menjadi 628…; nomor luar negeri ditulis dengan +. */
+export const nomorWa = s => { s = String(s || '').trim(); const luar = /^(\+|00)/.test(s); let d = s.replace(/\D/g, ''); if (!d) return ''; if (s.startsWith('00')) d = d.slice(2); else if (!luar) d = d[0] === '0' ? '62' + d.slice(1) : d[0] === '8' ? '62' + d : d; d = d.replace(/^620/, '62'); return d.length >= 9 && d.length <= 15 ? d : ''; };
+export const linkWa = (wa, teks) => `https://wa.me/${nomorWa(wa)}${teks ? '?text=' + encodeURIComponent(teks) : ''}`;
+export const pesanProject = p => { const h = hitung(uang(p.id)), k = kerja(p.id), s = k.filter(x => !x.done), l = catatan(p.id)[0]; return [`*${p.nama}*`, `${p.lokasi}, ${rentang(p.start, p.end)}`, '', ...(l ? [`Kegiatan ${tgl(l.d)}:`, l.isi, ...(l.kendala ? ['Kendala: ' + l.kendala] : []), ''] : []), `Dana ${rp(h.masuk)}, terpakai ${rp(h.keluar)}, sisa ${rp(h.sisa)}`, s.length ? `Sisa pekerjaan (${s.length}):\n` + s.slice(0, 8).map(x => `- ${x.nama}, deadline ${tgl(x.due.slice(0, 10))}`).join('\n') : 'Tidak ada pekerjaan yang tersisa.'].join('\n'); };
 
 // ---- jadwal email ----
 export const surel = () => get('set:mail') || { id: 'set:mail', t: 'set', on: 0, ke: [], freq: 'hari', jam: '20:00', sejak: today() };
