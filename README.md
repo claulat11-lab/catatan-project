@@ -12,6 +12,12 @@ Tab **Kalender** menampilkan project, cuti, deadline, dan catatan harian dalam s
 
 Tab **Cuti** dipakai untuk mengisi jadwal cuti. Tanggalnya langsung dicek dengan jadwal project. Kalau bentrok, aplikasi menawarkan tanggal kosong terdekat atau membantu mengirim pemberitahuan lewat WhatsApp atau email. Pengecekan yang sama muncul saat membuat atau mengubah project.
 
+## Tiket
+
+Tab **Tiket** dipakai untuk mencari tiket kereta, bus, dan pesawat. Isi asal, tujuan, tanggal, dan penumpang sekali, lalu buka di Traveloka atau tiket.com dengan isian yang sama. Tempat dan tanggalnya bisa diambil langsung dari project. Rute kereta lokal diarahkan ke KAI.
+
+Aplikasi ini tidak menjual tiket dan tidak terhubung dengan akun di situs tersebut. Daftar stasiun, bandara, dan kota ada di `tempat.js`, sedangkan bentuk alamat pencariannya ada di `tiket.js`.
+
 ## Menyalakan web (GitHub Pages)
 
 1. Buka **Settings**, lalu **Pages** di repository ini.
