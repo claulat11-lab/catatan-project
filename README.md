@@ -35,4 +35,4 @@ Upload `.docx`, `.xlsx`, atau `.pptx` di tab **Laporan** atau **Drive**. PDF, `.
 
 ## Komponen pihak ketiga
 
-JSZip (MIT), docx-preview (Apache-2.0), PDF.js (Apache-2.0), PptxGenJS (MIT), SheetJS Community Edition (Apache-2.0), dan font Overpass (OFL).
+JSZip (MIT), docx-preview (Apache-2.0), PDF.js (Apache-2.0), PptxGenJS (MIT), SheetJS Community Edition (Apache-2.0), dan font Plus Jakarta Sans (OFL).
