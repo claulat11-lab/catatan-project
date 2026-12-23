@@ -117,6 +117,17 @@ export const catatan = pid => all('log', pid).sort((a, b) => b.d.localeCompare(a
 export const foto = (pid, d) => all('foto', pid).filter(x => !d || x.d === d).sort((a, b) => a.d.localeCompare(b.d) || (a.jam || '99').localeCompare(b.jam || '99') || (a.c || 0) - (b.c || 0));
 export const nilai = (pid, j) => all('nilai', pid).filter(x => x.j === j).sort((a, b) => (a.c || 0) - (b.c || 0));
 
+// ---- cuti ----
+export const cuti = () => all('cuti').sort((x, y) => x.a.localeCompare(y.a));
+export const cutiDi = (a, b, kecuali) => cuti().filter(c => c.id !== kecuali && c.a <= b && c.b >= a);
+export const projectDi = (a, b) => projects().filter(p => p.start <= b && p.end >= a).reverse();
+export const bentrok = c => projectDi(c.a, c.b);
+/** Project yang kena cuti ini dan belum diberitahukan. */
+export const perluTahu = c => c.b < today() ? [] : bentrok(c).filter(p => !(c.tahu || []).includes(p.id));
+export const batasTahu = c => add(c.a, -(c.lead ?? 14));
+/** Tanggal mulai terdekat yang bebas dari project dan cuti lain selama n hari. arah 1 = setelah, -1 = sebelum. */
+export const tanggalKosong = (a, n, arah = 1, kecuali) => { const t = today(); for (let d = a, i = 0; i < 400 && d >= t; i++, d = add(d, arah)) { const b = add(d, n - 1); if (!projectDi(d, b).length && !cutiDi(d, b, kecuali).length) return d; } return null; };
+
 /** Kelebihan/kelemahan yang bisa dibaca langsung dari angka. */
 export function otomatis(p) {
   const r = { plus: [], minus: [] }, h = hitung(uang(p.id)), k = kerja(p.id), sel = status(p) === 'selesai';

@@ -6,6 +6,12 @@ Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pu
 
 Halaman awal merangkum semua project: tombol **Project baru**, jumlah project yang berjalan, akan datang, dan selesai, lalu isi masing-masing. Di bawahnya ada sisa dana kantor dan pengeluaran gabungan, pekerjaan yang belum selesai, email penting, dan project yang sudah selesai.
 
+## Kalender dan cuti
+
+Tab **Kalender** menampilkan project, cuti, deadline, dan catatan harian dalam satu bulan. Ketuk tanggalnya untuk melihat yang dilakukan dan rencananya. Di bawahnya ada kegiatan berikutnya dan ringkasan yang sudah dilakukan.
+
+Tab **Cuti** dipakai untuk mengisi jadwal cuti. Tanggalnya langsung dicek dengan jadwal project. Kalau bentrok, aplikasi menawarkan tanggal kosong terdekat atau membantu mengirim pemberitahuan lewat WhatsApp atau email. Pengecekan yang sama muncul saat membuat atau mengubah project.
+
 ## Menyalakan web (GitHub Pages)
 
 1. Buka **Settings**, lalu **Pages** di repository ini.

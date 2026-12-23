@@ -1,5 +1,5 @@
 // Menyusun isi laporan dari data project: dokumen bawaan, format sendiri, Excel foto, dan kalender.
-import { get, foto, kerja, catatan, uang, hitung, reim, arah, resume, nilai, otomatis, tgl, rentang, rp, D, HARI, diff, due, iso, hm, blob, kecilkan, esc, today, BULAN, all, status, STATUS } from './core.js';
+import { get, foto, kerja, catatan, uang, hitung, reim, arah, resume, nilai, otomatis, tgl, rentang, rp, D, HARI, diff, due, iso, hm, blob, kecilkan, esc, today, BULAN, all, status, STATUS, add, bentrok } from './core.js';
 import { terapkan, excelFoto, isianKhusus, baca, tebak } from './format.js';
 
 let ambilJauh = async () => null; export const pakaiDrive = f => ambilJauh = f;
@@ -73,7 +73,14 @@ export function csvResume(per) { const r = resume(per); return csv([['Resume', n
 // ---- alarm di kalender HP ----
 const it = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'), lok = d => iso(d).replace(/-/g, '') + 'T' + hm(d).replace(':', '') + '00';
 const lipat = l => { const r = []; let s = '', n = 0; for (const c of l) { const b = new TextEncoder().encode(c).length; if (n + b > 73) { r.push(s); s = ' '; n = 1; } s += c; n += b; } r.push(s); return r.join('\r\n'); };
-export const ics = l => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Catatan Project//ID', ...l.flatMap(t => { const p = get(t.pid), d = new Date(t.due), e = new Date(+d + 18e5); return ['BEGIN:VEVENT', `UID:${t.id}@catatan-project`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + lok(d), 'DTEND:' + lok(e), 'SUMMARY:' + it('Deadline: ' + t.nama), 'DESCRIPTION:' + it([p?.nama, t.ket].filter(Boolean).join('\n')), 'LOCATION:' + it(p?.lokasi || ''), ...[...new Set([t.lead || 0, 0])].flatMap(m => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + it(t.nama), `TRIGGER:-PT${m}M`, 'END:VALARM']), 'END:VEVENT']; }), 'END:VCALENDAR'].map(lipat).join('\r\n') + '\r\n';
+const cap = () => 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), polos = d => d.replace(/-/g, ''), alarmI = (teks, kapan) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + it(teks), 'TRIGGER:' + kapan, 'END:VALARM'];
+const berkasI = l => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Catatan Project//ID', ...l, 'END:VCALENDAR'].map(lipat).join('\r\n') + '\r\n';
+const icsKerja = t => { const p = get(t.pid), d = new Date(t.due), e = new Date(+d + 18e5); return ['BEGIN:VEVENT', `UID:${t.id}@catatan-project`, cap(), 'DTSTART:' + lok(d), 'DTEND:' + lok(e), 'SUMMARY:' + it('Deadline: ' + t.nama), 'DESCRIPTION:' + it([p?.nama, t.ket].filter(Boolean).join('\n')), 'LOCATION:' + it(p?.lokasi || ''), ...[...new Set([t.lead || 0, 0])].flatMap(m => alarmI(t.nama, `-PT${m}M`)), 'END:VEVENT']; };
+const icsHari = (id, a, b, judul, ket, tempat, alarm = []) => ['BEGIN:VEVENT', `UID:${id}@catatan-project`, cap(), 'DTSTART;VALUE=DATE:' + polos(a), 'DTEND;VALUE=DATE:' + polos(add(b, 1)), 'SUMMARY:' + it(judul), 'DESCRIPTION:' + it(ket || ''), 'LOCATION:' + it(tempat || ''), 'TRANSP:TRANSPARENT', ...alarm, 'END:VEVENT'];
+export const ics = l => berkasI(l.flatMap(icsKerja));
+/** Project, cuti, dan deadline dalam satu berkas kalender. */
+export const icsJadwal = (P, C, K) => berkasI([...P.flatMap(p => icsHari(p.id, p.start, p.end, 'Project: ' + p.nama, p.ket, p.lokasi, alarmI('Berangkat besok: ' + p.nama, '-PT15H'))), ...C.flatMap(c => icsHari(c.id, c.a, c.b, c.j, c.ket, '', bentrok(c).length ? alarmI('Beri tahu kantor soal cuti', `-P${c.lead ?? 14}D`) : [])), ...K.flatMap(icsKerja)]);
+export const gcalCuti = c => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: c.j, dates: polos(c.a) + '/' + polos(add(c.b, 1)), details: c.ket || '' });
 export const gcal = t => { const p = get(t.pid), d = new Date(t.due); return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Deadline: ' + t.nama, dates: lok(d) + '/' + lok(new Date(+d + 18e5)), details: [p?.nama, t.ket].filter(Boolean).join('\n'), location: p?.lokasi || '' }); };
 
 // ---- kontak ----
