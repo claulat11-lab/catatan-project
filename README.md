@@ -18,6 +18,14 @@ Tab **Tiket** dipakai untuk mencari tiket kereta, bus, dan pesawat. Isi asal, tu
 
 Aplikasi ini tidak menjual tiket dan tidak terhubung dengan akun di situs tersebut. Daftar stasiun, bandara, dan kota ada di `tempat.js`, sedangkan bentuk alamat pencariannya ada di `tiket.js`.
 
+## Kontak darurat
+
+Tab **Darurat** berisi nomor darurat nasional dan tempat terdekat dari lokasi project: rumah sakit, puskesmas, apotek, ambulans, polisi, pemadam kebakaran, SAR, bengkel, derek, serta rental mobil dan motor. Daftarnya ikut berganti kalau projectnya berganti, atau mengikuti posisi perangkat lewat tombol **Pakai lokasiku sekarang**.
+
+Datanya tersimpan di folder `darurat/`, jadi lokasi pengguna tidak dikirim ke layanan lain. Isinya sekitar 41 ribu tempat di seluruh Indonesia. Data untuk project yang berjalan dan yang akan datang disimpan di perangkat supaya tetap bisa dibuka tanpa sinyal. Kalau isi folder ini diperbarui, naikkan angka pada `SIMPAN` di `darurat.js`.
+
+Sumber data: [Overture Maps Foundation](https://overturemaps.org), rilis 2026-12-16. Data tempat berasal dari Meta, Microsoft, Foursquare, dan lainnya (CDLA Permissive 2.0 dan Apache 2.0). Nama daerah berasal dari © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Data sudah disaring dan diringkas, tetapi tetap bisa ada nomor yang sudah berganti.
+
 ## Menyalakan web (GitHub Pages)
 
 1. Buka **Settings**, lalu **Pages** di repository ini.
