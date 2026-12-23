@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Catatan Project</title>
+<meta name="description" content="Catat project di mana saja: tanggal berangkat dan pulang, dana kantor, catatan harian, foto, deadline, dan laporan. Tersimpan di Google Drive sendiri.">
+<meta name="theme-color" content="#ffc917">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/192.png">
+<link rel="apple-touch-icon" href="ikon/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Project">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav id="nav" aria-label="Menu utama">
+<strong>Catatan Project</strong>
+<a href="#beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Beranda</span></a>
+<a href="#project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V4h6v3"/></svg><span>Project</span></a>
+<a href="#pekerjaan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11"/></svg><span>Pekerjaan</span><em></em></a>
+<a href="#resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span>Resume</span></a>
+<a href="#drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg><span>Drive</span><em></em></a>
+</nav>
+<main id="app"><div class="isi sect"><p>Membuka catatan…</p><noscript>Aplikasi ini memerlukan JavaScript.</noscript></div></main>
+<dialog id="dlg"></dialog>
+<dialog id="alarm" role="alertdialog" aria-label="Alarm deadline"></dialog>
+<div id="sibuk" role="status" hidden><p></p></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
