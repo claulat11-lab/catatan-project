@@ -93,11 +93,20 @@ export const uang = pid => {
   if (p?.budget) l.push({ id: 'awal-' + pid, pid, t: 'uang', awal: 1, j: 'in', n: p.budget, d: p.start, ket: 'Budget awal dari kantor' });
   return l.sort((a, b) => b.d.localeCompare(a.d) || (b.c || 0) - (a.c || 0));
 };
+/** Pengeluaran yang dibayar uang pribadi dan perlu diganti kantor. Tidak mengurangi dana kantor. */
+export const reim = x => x.j === 'out' && x.bayar === 'reim';
+/** Pengaruh satu catatan ke saldo dana kantor. */
+export const arah = x => x.j === 'in' ? x.n : reim(x) ? 0 : -x.n;
+/** keluar = semua pengeluaran, reim = bagian yang memakai uang pribadi, belum = reimburse yang belum diganti, pakai = yang memakai dana kantor. */
 export const hitung = l => {
-  const r = { masuk: 0, keluar: 0, balik: 0, kat: {} };
-  for (const x of l) if (x.j === 'in') r.masuk += x.n; else if (x.j === 'back') r.balik += x.n; else { r.keluar += x.n; r.kat[x.kat || 'Lain-lain'] = (r.kat[x.kat || 'Lain-lain'] || 0) + x.n; }
-  r.sisa = r.masuk - r.keluar - r.balik; return r;
+  const r = { masuk: 0, keluar: 0, balik: 0, reim: 0, belum: 0, kat: {} };
+  for (const x of l) if (x.j === 'in') r.masuk += x.n; else if (x.j === 'back') r.balik += x.n; else { r.keluar += x.n; if (reim(x)) { r.reim += x.n; if (!x.ganti) r.belum += x.n; } r.kat[x.kat || 'Lain-lain'] = (r.kat[x.kat || 'Lain-lain'] || 0) + x.n; }
+  r.pakai = r.keluar - r.reim; r.sisa = r.masuk - r.pakai - r.balik; return r;
 };
+export const semuaReim = pid => all('uang', pid).filter(x => reim(x) && get(x.pid)).sort((a, b) => a.d.localeCompare(b.d) || (a.c || 0) - (b.c || 0));
+/** Bon dan nota yang menempel pada satu catatan uang. */
+export const bukti = id => [...all('foto'), ...all('nota')].filter(f => f.ref === id).sort((a, b) => (a.c || 0) - (b.c || 0));
+export const namaBukti = l => { const f = l.filter(x => x.t === 'foto').length, n = l.length - f; return [f && (f > 1 ? `${f} foto bon` : 'Foto bon'), n && (n > 1 ? `${n} PDF nota` : 'PDF nota')].filter(Boolean).join(', ') || 'Catatan saja'; };
 export const due = t => new Date(t.due).getTime();
 export const kerja = pid => all('kerja', pid).sort((a, b) => !!a.done - !!b.done || (a.done ? b.done - a.done : a.due.localeCompare(b.due)));
 export const catatan = pid => all('log', pid).sort((a, b) => b.d.localeCompare(a.d) || (b.c || 0) - (a.c || 0));
@@ -108,7 +117,7 @@ export const nilai = (pid, j) => all('nilai', pid).filter(x => x.j === j).sort((
 export function otomatis(p) {
   const r = { plus: [], minus: [] }, h = hitung(uang(p.id)), k = kerja(p.id), sel = status(p) === 'selesai';
   if (h.masuk && h.sisa < 0) r.minus.push(`Pengeluaran melebihi dana kantor sebesar ${rp(-h.sisa)}`);
-  else if (h.masuk && h.keluar && sel) r.plus.push(`Pengeluaran masih di dalam dana kantor (${Math.round(h.keluar / h.masuk * 100)}% terpakai)`);
+  else if (h.masuk && h.pakai && sel) r.plus.push(`Pengeluaran masih di dalam dana kantor (${Math.round(h.pakai / h.masuk * 100)}% terpakai)`);
   const telat = k.filter(x => x.done && x.done > due(x)).length, lewat = k.filter(x => !x.done && due(x) < Date.now()).length;
   if (telat) r.minus.push(`${telat} pekerjaan selesai setelah deadline`);
   if (lewat) r.minus.push(`${lewat} pekerjaan lewat deadline dan belum selesai`);
@@ -134,7 +143,7 @@ export function resume(per, pid) {
   }
   const sum = f => rows.reduce((n, r) => n + f(r), 0), kat = {};
   rows.forEach(r => Object.entries(r.kat).forEach(([k, v]) => kat[k] = (kat[k] || 0) + v));
-  return { a, b, rows, masuk: sum(r => r.masuk), keluar: sum(r => r.keluar), balik: sum(r => r.balik), kum: sum(r => r.kum), hari: sum(r => r.hari), selesai: sum(r => r.selesai.length), sisaKerja: sum(r => r.sisaKerja.length), kat };
+  return { a, b, rows, masuk: sum(r => r.masuk), keluar: sum(r => r.keluar), balik: sum(r => r.balik), reim: sum(r => r.reim), belum: sum(r => r.belum), kum: sum(r => r.kum), hari: sum(r => r.hari), selesai: sum(r => r.selesai.length), sisaKerja: sum(r => r.sisaKerja.length), kat };
 }
 
 export async function kecilkan(file, max = 1600, q = .82) {

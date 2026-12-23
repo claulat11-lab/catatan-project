@@ -29,6 +29,29 @@ Client ID bukan rahasia. Jangan pernah memasukkan **client secret** ke repositor
 
 Google menggolongkan izin membaca Gmail sebagai izin terbatas. Selama aplikasi belum diverifikasi Google, izin ini hanya bisa dipakai paling banyak 100 pengguna dan layar login menampilkan peringatan. Fitur lain tidak terpengaruh, karena izin Gmail baru diminta saat pengguna menekan **Izinkan membaca Gmail**.
 
+## Reimburse
+
+Setiap pengeluaran dicatat sebagai **Kantor** (memakai dana kantor) atau **Reimburse** (memakai uang pribadi dulu). Bukti reimburse boleh catatan saja, foto bon, atau PDF nota. Reimburse masuk ke total pengeluaran project, tetapi tidak mengurangi sisa dana kantor.
+
+Semua reimburse dari semua project terkumpul di halaman **Reimburse** dan di satu file `Reimburse.xlsx`: daftar beserta statusnya, jumlah per project, dan gambar bonnya. File ini ditulis ulang dari aplikasi setiap kali datanya berubah.
+
+## Susunan folder di Google Drive
+
+```
+Catatan Project/
+  Reimburse.xlsx                     semua reimburse dari semua project
+  <nama project> - <tempat>/
+    Catatan harian - <nama project>  Google Dokumen
+    Keuangan - <nama project>        Google Spreadsheet
+    Foto/
+      <tanggal>/                     foto kegiatan dan bon hari itu
+      Foto <tanggal>.xlsx            foto dan keterangannya, satu file per hari
+    Nota/                            PDF nota
+  Laporan/                           laporan yang disimpan atau dikirim
+  Format laporan/                    format yang diupload
+  data-aplikasi (jangan dihapus).json
+```
+
 ## Laporan otomatis
 
 Di tab **Laporan**, pilih bentuknya (Word, Excel, atau PowerPoint), lalu pilih formatnya: dibuatkan otomatis atau pakai format sendiri. Excel otomatis berisi lembar Ringkasan, Keuangan, Catatan harian, Foto, dan Pekerjaan. Totalnya memakai rumus, jadi tetap terhitung saat angkanya diubah. Laporan email otomatis juga bisa dikirim dalam satu bentuk atau lebih.

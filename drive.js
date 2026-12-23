@@ -1,7 +1,7 @@
 // Google Drive: login lewat pengalihan halaman (tanpa server), izin drive.file saja,
 // jadi aplikasi hanya bisa menyentuh berkas yang dibuatnya sendiri.
 import { GOOGLE_CLIENT_ID } from './config.js';
-import { kv, semua, gabung, simpan, projects, get, foto, blob, all, resume, onChange, tgl, uid } from './core.js';
+import { kv, semua, gabung, simpan, projects, get, foto, semuaReim, bukti, blob, all, resume, onChange, tgl, uid } from './core.js';
 import * as L from './laporan.js';
 import { MIME } from './format.js';
 
@@ -105,12 +105,26 @@ async function kerja(paksa) {
       if (!l.length) { const x = await cari(`x:${p.id}:${d}`); if (x) { await sampah(x.id); ids.delete(`x:${p.id}:${d}`); } kv.set(k, null); continue; }
       set('busy', `Menyusun Excel foto ${tgl(d)}`); const x = await L.fotoExcel(p, [d]); await taruh(`x:${p.id}:${d}`, x.nama, await folderFoto(), x.blob, MIME.xlsx); if (!x.hilang) kv.set(k, s);
     }
+    // PDF nota reimburse
+    for (const f of all('nota', p.id)) if (!f.drive) { const b = await blob.get(f.id); if (!b) continue; set('busy', 'Mengirim nota'); const r = await taruh('n:' + f.id, `${f.d} ${f.nama}`, (await map('pn:' + p.id, 'Nota', (await mapP(p)).id)).id, b, 'application/pdf'); if (get(f.id)) { await simpan({ ...get(f.id), drive: r.id }, 'drive'); ubahan = true; } }
     const html = L.docCatatan(p), cs = L.csvUang(p); let k = 'h:d' + p.id, s = sidik(html); if (kv.get(k) !== s) { set('busy', 'Menulis catatan ' + p.nama); await taruh('d:' + p.id, 'Catatan harian - ' + p.nama, (await mapP(p)).id, html, 'text/html', DOC); kv.set(k, s); }
     k = 'h:u' + p.id; s = sidik(cs); if (kv.get(k) !== s) { set('busy', 'Menulis keuangan ' + p.nama); await taruh('u:' + p.id, 'Keuangan - ' + p.nama, (await mapP(p)).id, cs, 'text/csv', SHEET); kv.set(k, s); }
   }
-  for (const x of semua()) if (x.del && x.drive && (x.t === 'foto' || x.t === 'tpl') && Date.now() - x.u > 6e4 && !kv.get('tr:' + x.id)) { await sampah(x.drive); kv.set('tr:' + x.id, 1); }
+  await reimburse();
+  for (const x of semua()) if (x.del && x.drive && ['foto', 'nota', 'tpl'].includes(x.t) && Date.now() - x.u > 6e4 && !kv.get('tr:' + x.id)) { await sampah(x.drive); kv.set('tr:' + x.id, 1); }
   await otomatisKirim(); if (ubahan || all('kirim').length) await data();
   S.at = Date.now(); kv.set('syncAt', S.at); set('ok'); return true;
+}
+/** Satu Excel untuk semua reimburse, ditulis ulang di berkas yang sama setiap kali isinya berubah. */
+async function reimburse(wajib) {
+  const l = semuaReim().filter(x => !x.demo), s = beda(l.map(x => [x.id, x.d, x.ket, x.kat, x.n, x.ganti, get(x.pid).nama, get(x.pid).lokasi, bukti(x.id).map(f => [f.id, f.drive])])), k = 'h:reim'; if (kv.get(k) === s && !wajib) return; const ada = await cari('reim'); if (!l.length && !ada) { if (wajib) throw Error('Belum ada reimburse yang bisa disimpan. Data contoh tidak dikirim ke Drive.'); return; }
+  if (kv.get(k) === s && ada) return ada; set('busy', 'Menulis Reimburse.xlsx'); const r = await (await import('./buku.js')).bukuReimburse(l), f = await taruh('reim', r.nama, (await akar()).id, r.blob, MIME.xlsx); if (!r.hilang) kv.set(k, s); return f;
+}
+export async function fileReimburse() { await sinkron(); if (S.st === 'login') throw new Err('login', 401); if (S.st === 'err') throw Error(S.msg); return reimburse(true); }
+export async function kirimReimburse(ke) {
+  ke = valid(ke); if (!ke.length) throw Error('Isi email penerima yang berbeda dari email Drive kamu. Google tidak mengirim email ke pemilik berkasnya sendiri.');
+  const { rp } = await import('./core.js'), f = await fileReimburse(), l = semuaReim().filter(x => !x.demo), b = l.filter(x => !x.ganti), jml = a => rp(a.reduce((n, x) => n + x.n, 0)), pesan = `Daftar reimburse\n\nBelum diganti: ${jml(b)} (${b.length} catatan)\nSudah diganti: ${jml(l.filter(x => x.ganti))}\n\n` + b.slice(0, 20).map(x => `${tgl(x.d, { pendek: 1 })}, ${x.ket || x.kat}, ${rp(x.n)} (${get(x.pid).nama})`).join('\n') + '\n\nFoto bon dan nota ada di lembar Bon dan nota.', gagal = [];
+  for (const e of ke) try { await bagi(f.id, e, pesan); } catch (x) { if (x.code === 401 || x.code === 0) throw x; gagal.push(`${e}: ${x.message}`); } if (gagal.length === ke.length) throw Error(gagal[0]); return { ...f, gagal };
 }
 export const folder = async p => (p ? mapP(p) : akar());
 
@@ -127,7 +141,7 @@ const valid = l => l.filter(e => e.toLowerCase() !== email());
 export async function kirim(ke, a, b, p, tpl, bentuk = []) {
   ke = valid(ke); if (!ke.length) throw Error('Isi email penerima yang berbeda dari email Drive kamu. Google tidak mengirim email ke pemilik berkasnya sendiri.');
   const r = resume([a, b], p?.id), L2 = []; for (const k of p && bentuk.length ? bentuk : [undefined]) L2.push(await simpanLaporan(p, tpl, a, b, k)); const f = L2[0], { rp } = await import('./core.js');
-  const pesan = `${f.nama}\n\n` + (r.rows.map(x => `${x.p.nama} (${x.p.lokasi})\nDana ${rp(x.masuk)}, keluar ${rp(x.keluar)}, sisa ${rp(x.kum)}\nCatatan ${x.log.length}, foto ${x.foto.length}, sisa pekerjaan ${x.sisaKerja.length}`).join('\n\n') || 'Tidak ada kegiatan pada periode ini.') + (L2.length > 1 ? '\n\nSemua file:\n' + L2.map(x => `${x.nama}\nhttps://drive.google.com/file/d/${x.id}/view`).join('\n') : '');
+  const pesan = `${f.nama}\n\n` + (r.rows.map(x => `${x.p.nama} (${x.p.lokasi})\nDana ${rp(x.masuk)}, keluar ${rp(x.keluar)}${x.reim ? ` (reimburse ${rp(x.reim)})` : ''}, sisa ${rp(x.kum)}\nCatatan ${x.log.length}, foto ${x.foto.length}, sisa pekerjaan ${x.sisaKerja.length}`).join('\n\n') || 'Tidak ada kegiatan pada periode ini.') + (L2.length > 1 ? '\n\nSemua file:\n' + L2.map(x => `${x.nama}\nhttps://drive.google.com/file/d/${x.id}/view`).join('\n') : '');
   const gagal = []; for (const e of ke) try { await bagi(f.id, e, pesan); for (const x of L2.slice(1)) await bagi(x.id, e).catch(y => { if (y.code === 401 || y.code === 0) throw y; return bagi(x.id, e, x.nama); }); } catch (x) { if (x.code === 401 || x.code === 0) throw x; gagal.push(`${e}: ${x.message}`); }
   if (gagal.length === ke.length) throw Error(gagal[0]); return { ...f, gagal };
 }
