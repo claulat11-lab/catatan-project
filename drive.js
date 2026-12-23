@@ -116,18 +116,19 @@ export const folder = async p => (p ? mapP(p) : akar());
 
 // ---- laporan ke Drive + email ----
 /** Google sendiri yang mengirim emailnya, lewat undangan berbagi berkas dengan pesan. */
-const bagi = (id, ke, pesan) => api(`/drive/v3/files/${id}/permissions?` + new URLSearchParams({ sendNotificationEmail: 'true', emailMessage: pesan.slice(0, 2000), fields: 'id' }), { method: 'POST', headers: J, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: ke }) });
+const bagi = (id, ke, pesan) => api(`/drive/v3/files/${id}/permissions?` + new URLSearchParams({ sendNotificationEmail: String(!!pesan), ...(pesan ? { emailMessage: pesan.slice(0, 2000) } : {}), fields: 'id' }), { method: 'POST', headers: J, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: ke }) });
 export async function simpanLaporan(p, tpl, a, b, bentuk = p?.bentuk) {
   const dir = (await map('lap', 'Laporan', (await akar()).id)).id, tag = uid();
   if (p) { const r = await L.pakaiFormat(p, tpl, a, b, bentuk); return { ...await taruh('l:' + tag, r.nama, dir, r.blob, MIME[r.kind]), nama: r.nama }; }
   const d = L.docResume([a, b]), nama = d.judul; return { ...await taruh('l:' + tag, nama, dir, d.html, 'text/html', DOC), nama };
 }
 const valid = l => l.filter(e => e.toLowerCase() !== email());
-export async function kirim(ke, a, b, p, tpl) {
+/** bentuk: daftar bentuk file; kosong berarti mengikuti pilihan di project. */
+export async function kirim(ke, a, b, p, tpl, bentuk = []) {
   ke = valid(ke); if (!ke.length) throw Error('Isi email penerima yang berbeda dari email Drive kamu. Google tidak mengirim email ke pemilik berkasnya sendiri.');
-  const r = resume([a, b], p?.id), f = await simpanLaporan(p, tpl, a, b), { rp } = await import('./core.js');
-  const pesan = `${f.nama}\n\n` + (r.rows.map(x => `${x.p.nama} (${x.p.lokasi})\nDana ${rp(x.masuk)}, keluar ${rp(x.keluar)}, sisa ${rp(x.kum)}\nCatatan ${x.log.length}, foto ${x.foto.length}, sisa pekerjaan ${x.sisaKerja.length}`).join('\n\n') || 'Tidak ada kegiatan pada periode ini.');
-  const gagal = []; for (const e of ke) try { await bagi(f.id, e, pesan); } catch (x) { if (x.code === 401 || x.code === 0) throw x; gagal.push(`${e}: ${x.message}`); }
+  const r = resume([a, b], p?.id), L2 = []; for (const k of p && bentuk.length ? bentuk : [undefined]) L2.push(await simpanLaporan(p, tpl, a, b, k)); const f = L2[0], { rp } = await import('./core.js');
+  const pesan = `${f.nama}\n\n` + (r.rows.map(x => `${x.p.nama} (${x.p.lokasi})\nDana ${rp(x.masuk)}, keluar ${rp(x.keluar)}, sisa ${rp(x.kum)}\nCatatan ${x.log.length}, foto ${x.foto.length}, sisa pekerjaan ${x.sisaKerja.length}`).join('\n\n') || 'Tidak ada kegiatan pada periode ini.') + (L2.length > 1 ? '\n\nSemua file:\n' + L2.map(x => `${x.nama}\nhttps://drive.google.com/file/d/${x.id}/view`).join('\n') : '');
+  const gagal = []; for (const e of ke) try { await bagi(f.id, e, pesan); for (const x of L2.slice(1)) await bagi(x.id, e).catch(y => { if (y.code === 401 || y.code === 0) throw y; return bagi(x.id, e, x.nama); }); } catch (x) { if (x.code === 401 || x.code === 0) throw x; gagal.push(`${e}: ${x.message}`); }
   if (gagal.length === ke.length) throw Error(gagal[0]); return { ...f, gagal };
 }
 async function otomatisKirim() {
@@ -136,7 +137,7 @@ async function otomatisKirim() {
     const r = resume([a, b]), isi = r.rows.filter(x => !x.p.demo && (x.log.length || x.uang.length || x.foto.length || x.selesai.length)), id = `kirim:${m.freq}:${b}`, catat = x => simpan({ id, t: 'kirim', a, b, at: Date.now(), ...x }, 'drive');
     if (!isi.length) { await catat({ kosong: 1 }); continue; }
     set('busy', 'Mengirim laporan ' + tgl(b)); const g = [], ada = new Set(get('set:mail')?.proses?.[id] || []);
-    for (const x of isi) { if (ada.has(x.p.id)) continue; const t = x.p.tpl && get(x.p.tpl); const f = await kirim(m.ke, a, b, x.p, t); g.push(...f.gagal); ada.add(x.p.id); await simpan({ ...L.surel(), proses: { [id]: [...ada] } }, 'drive'); }
+    for (const x of isi) { if (ada.has(x.p.id)) continue; const f = await kirim(m.ke, a, b, x.p, L.formatP(x.p), m.bentuk); g.push(...f.gagal); ada.add(x.p.id); await simpan({ ...L.surel(), proses: { [id]: [...ada] } }, 'drive'); }
     await catat({ n: isi.length, ke: m.ke, gagal: g });
   }
 }

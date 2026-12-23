@@ -25,12 +25,17 @@ export async function dataLaporan(p, a, b, pakaiGambar) {
 }
 export const namaPeriode = (a, b) => a === b ? a : `${a} sd ${b}`;
 let _bw; const bawaan = () => _bw ||= (async () => { const r = await fetch('aset/laporan-bawaan.docx'); if (!r.ok) throw Error('Format bawaan belum termuat.'); const b = await r.blob(); return { b, map: tebak(await baca(await b.arrayBuffer(), 'docx')) }; })().catch(e => { _bw = null; throw e; });
+/** Format milik pengguna yang dipakai project ini, atau null kalau laporannya dibuatkan otomatis. */
+export const formatP = p => { const t = p.tpl && get(p.tpl); return t && !t.del ? t : null; };
+/** Bentuk file hasil: pilihan pengguna, atau mengikuti formatnya kalau belum memilih. */
+export const bentukP = (p, tpl) => p.bentuk || (tpl ? tpl.kind : p.tpl === 'ppt' ? 'pptx' : 'docx');
 export async function pakaiFormat(p, tpl, a, b, bentuk = '') {
-  const r = await isiFormat(p, tpl, a, b); if (!bentuk || bentuk === r.kind) return r;
+  bentuk ||= tpl ? tpl.kind : bentukP(p); const r = await isiFormat(p, tpl, a, b, bentuk); if (bentuk === r.kind) return r;
   const { ubah } = await import('./konversi.js'), x = await ubah(new File([r.blob], r.nama), bentuk); return { ...r, blob: x.blob, nama: x.nama, kind: bentuk };
 }
-async function isiFormat(p, tpl, a, b) {
-  if (!tpl && p.tpl === 'ppt') { const r = await (await import('./presentasi.js')).pptProject(p, a, b, p.tema); return { ...r, info: {}, kind: 'pptx', kosong: [], nama: amanNama(`Presentasi ${namaPeriode(a, b)} - ${p.nama}`) + '.pptx' }; }
+async function isiFormat(p, tpl, a, b, bentuk) {
+  if (!tpl && bentuk === 'xlsx') { const r = await (await import('./buku.js')).bukuProject(p, a, b); return { ...r, info: {}, kind: 'xlsx', kosong: [], nama: amanNama(`Laporan ${namaPeriode(a, b)} - ${p.nama}`) + '.xlsx' }; }
+  if (!tpl && bentuk === 'pptx') { const r = await (await import('./presentasi.js')).pptProject(p, a, b, p.tema); return { ...r, info: {}, kind: 'pptx', kosong: [], nama: amanNama(`Presentasi ${namaPeriode(a, b)} - ${p.nama}`) + '.pptx' }; }
   const bw = tpl ? null : await bawaan(); tpl ||= { kind: 'docx', map: bw.map }; const f = bw ? bw.b : await berkas(tpl); if (!f) throw Error(`Berkas format "${tpl.nama}" belum ada di perangkat ini. Hubungkan Google Drive, atau upload lagi.`);
   const map = tpl.map || [], d = await dataLaporan(p, a, b, map.some(m => m.f === 'foto.img'));
   if (map.some(m => /^uang\.(masuk|saldo)$/.test(m.f))) d.uang = d.uangSemua.map((x, i) => ({ ...x, 'uang.no': { text: String(i + 1), num: i + 1, polos: 1 } }));

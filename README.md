@@ -29,6 +29,14 @@ Client ID bukan rahasia. Jangan pernah memasukkan **client secret** ke repositor
 
 Google menggolongkan izin membaca Gmail sebagai izin terbatas. Selama aplikasi belum diverifikasi Google, izin ini hanya bisa dipakai paling banyak 100 pengguna dan layar login menampilkan peringatan. Fitur lain tidak terpengaruh, karena izin Gmail baru diminta saat pengguna menekan **Izinkan membaca Gmail**.
 
+## Laporan otomatis
+
+Di tab **Laporan**, pilih bentuknya (Word, Excel, atau PowerPoint), lalu pilih formatnya: dibuatkan otomatis atau pakai format sendiri. Excel otomatis berisi lembar Ringkasan, Keuangan, Catatan harian, Foto, dan Pekerjaan. Totalnya memakai rumus, jadi tetap terhitung saat angkanya diubah. Laporan email otomatis juga bisa dikirim dalam satu bentuk atau lebih.
+
+## Ubah bentuk file
+
+Menu **Ubah file** mengubah PDF, Word, Excel, dan PowerPoint ke bentuk lain, termasuk `.doc`, `.xls`, dan `.ppt`. Tampilan yang rumit bisa sedikit berubah, dan dari grafik Excel hanya batang satu seri yang ikut terbawa.
+
 ## Format laporan sendiri
 
 Upload `.docx`, `.xlsx`, atau `.pptx` di tab **Laporan** atau **Drive**. PDF, `.doc`, `.xls`, dan `.ppt` diubah dulu secara otomatis. Aplikasi menebak letak isian dari label, judul kolom, dan kotak foto, dan hasil tebakannya bisa diubah dengan mengetuk kotak. Bisa juga menulis penanda langsung di format, misalnya `{{nama_project}}`, `{{lokasi}}`, `{{tanggal}}`, `{{foto}}`, `{{keterangan}}`, `{{no}}`. Penanda lain, seperti `{{No Kontrak}}`, menjadi isian khusus yang diisi per project.
