@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com https://gmail.googleapis.com https://oauth2.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
+<meta name="author" content="CLTH, https://github.com/claulat11-lab">
 <title>Catatan Project</title>
 <meta name="description" content="Catat project di mana saja: tanggal berangkat dan pulang, dana kantor, catatan harian, foto, deadline, dan laporan. Tersimpan di Google Drive sendiri.">
 <meta property="og:title" content="Catatan Project">
@@ -41,10 +42,12 @@
 <a href="#bagikan" class="lebarSaja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg><span>Bagikan, pasang</span></a>
 </nav>
 <main id="app"><div class="isi sect"><p>Membuka catatan…</p><noscript>Aplikasi ini memerlukan JavaScript.</noscript></div></main>
+<footer id="kredit">© <span class="thn">2026</span> CLTH<br><a href="https://github.com/claulat11-lab" target="_blank" rel="noopener">github.com/claulat11-lab</a></footer>
 <dialog id="dlg"></dialog>
 <dialog id="alarm" role="alertdialog" aria-label="Alarm deadline"></dialog>
 <div id="sibuk" role="status" hidden><p></p></div>
 <div id="toast" role="status" hidden></div>
+<script type="module" src="kredit.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
