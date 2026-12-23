@@ -17,7 +17,7 @@ Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pu
 5. Di **Clients**, buat client dengan tipe **Web application**:
    - **Authorized JavaScript origins**: `https://claulat11-lab.github.io`
    - **Authorized redirect URIs**: `https://claulat11-lab.github.io/catatan-project/` (garis miring di akhir harus ada)
-6. Di **Audience**, klik **Publish app** supaya orang lain bisa login.
+6. Di **Branding**, isi **Application home page** dengan `https://claulat11-lab.github.io/catatan-project/`, **privacy policy link** dengan `https://claulat11-lab.github.io/catatan-project/privasi.html`, dan **Authorized domains** dengan `claulat11-lab.github.io`. Setelah itu, di **Audience**, klik **Publish app** supaya orang lain bisa login.
 7. Salin Client ID ke `config.js`.
 
 Client ID bukan rahasia. Jangan pernah memasukkan **client secret** ke repository; aplikasi ini tidak memakainya.
