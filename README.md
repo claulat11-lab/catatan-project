@@ -6,7 +6,7 @@ Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pu
 
 1. Buka **Settings**, lalu **Pages** di repository ini.
 2. Pada **Source** pilih **Deploy from a branch**, lalu branch **main** dan folder **/ (root)**. Simpan.
-3. Setelah satu dua menit, web tersedia di `https://<nama-akun>.github.io/<nama-repo>/`.
+3. Setelah satu dua menit, web tersedia di `https://claulat11-lab.github.io/catatan-project/`.
 
 ## Menyalakan Google Drive (sekali saja, oleh pemilik aplikasi)
 
@@ -15,8 +15,8 @@ Aplikasi web untuk mencatat project di berbagai tempat: tanggal berangkat dan pu
 3. Buka **Google Auth Platform**, isi nama aplikasi dan email, lalu pilih audience **External**.
 4. Di **Data Access**, tambahkan scope `https://www.googleapis.com/auth/drive.file`.
 5. Di **Clients**, buat client dengan tipe **Web application**:
-   - **Authorized JavaScript origins**: `https://<nama-akun>.github.io`
-   - **Authorized redirect URIs**: `https://<nama-akun>.github.io/<nama-repo>/` (garis miring di akhir harus ada)
+   - **Authorized JavaScript origins**: `https://claulat11-lab.github.io`
+   - **Authorized redirect URIs**: `https://claulat11-lab.github.io/catatan-project/` (garis miring di akhir harus ada)
 6. Di **Audience**, klik **Publish app** supaya orang lain bisa login.
 7. Salin Client ID ke `config.js`.
 
